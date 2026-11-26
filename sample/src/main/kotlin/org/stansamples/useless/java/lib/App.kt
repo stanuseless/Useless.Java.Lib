@@ -1,5 +1,7 @@
 package org.stansamples.useless.java.lib
 
+import org.stanuseless.useless.java.lib.Useless
+
 fun main() {
-    println("Hello Useless.Java.Lib!")
+    println("one is ${Useless.getOne()}")
 }

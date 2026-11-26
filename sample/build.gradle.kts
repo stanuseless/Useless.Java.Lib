@@ -19,3 +19,7 @@ tasks.register<JavaExec>("run") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "org.stansamples.useless.java.lib.AppKt"
 }
+
+dependencies {
+    implementation(project(":lib"))
+}
