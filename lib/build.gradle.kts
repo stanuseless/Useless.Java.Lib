@@ -18,7 +18,7 @@ val maven = Maven.Artifact(
 )
 
 val gh = GitHub.Repository(
-    owner = "StanleyProjects",
+    owner = "stanuseless",
     name = rootProject.name,
 )
 
@@ -43,7 +43,7 @@ val compileKotlinTask = tasks.getByName<KotlinCompile>("compileKotlin") {
 
 fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Repository) {
     tasks.register("assemble${variant.ufc()}MavenMetadata") {
-        val target = buildDir().dir("yml").file("maven-metadata.yml")
+        val target = buildDir().dir("yml").file("maven_metadata.yml")
         doLast {
             val file = maven.assemble(version = version, target = target)
             println("Maven metadata: ${file.absolutePath}")
