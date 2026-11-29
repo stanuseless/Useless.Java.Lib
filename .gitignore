@@ -1,0 +1,10 @@
+/*
+!/.github/
+!/buildSrc/
+!/lib/
+!/sample/
+!/.gitignore
+!/LICENSE
+!/README.md
+!/build.gradle.kts
+!/settings.gradle.kts

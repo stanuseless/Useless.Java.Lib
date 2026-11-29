@@ -1,0 +1,105 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import sp.kx.gradlex.GitHub
+import sp.kx.gradlex.Markdown
+import sp.kx.gradlex.Maven
+import sp.kx.gradlex.asFile
+import sp.kx.gradlex.assemble
+import sp.kx.gradlex.buildDir
+import sp.kx.gradlex.check
+import sp.kx.gradlex.ufc
+import java.net.URI
+
+version = "0.0.1"
+
+val maven = Maven.Artifact(
+    group = "com.github.kepocnhh",
+    id = rootProject.name,
+)
+
+val gh = GitHub.Repository(
+    owner = "stanuseless",
+    name = rootProject.name,
+)
+
+val developer = Maven.Developer(
+    name = "Stanley Wintergreen",
+    url = URI("https://github.com/kepocnhh"),
+)
+
+repositories.mavenCentral()
+
+plugins {
+    id("org.jetbrains.kotlin.jvm")
+}
+
+tasks.getByName<JavaCompile>("compileJava") {
+    targetCompatibility = "17"
+}
+
+val compileKotlinTask = tasks.getByName<KotlinCompile>("compileKotlin") {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget("17")
+}
+
+fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Repository) {
+    tasks.register("assemble${variant.ufc()}MavenMetadata") {
+        val target = buildDir().dir("yml").file("maven_metadata.yml")
+        doLast {
+            val file = maven.assemble(version = version, target = target)
+            println("Maven metadata: ${file.absolutePath}")
+        }
+    }
+    tasks.register<Jar>("assemble${variant.ufc()}Jar") {
+        dependsOn(compileKotlinTask)
+        archiveBaseName = maven.id
+        archiveVersion = version
+        from(compileKotlinTask.destinationDirectory.asFileTree)
+    }
+    tasks.register<Jar>("assemble${variant.ufc()}Source") {
+        archiveBaseName = maven.id
+        archiveVersion = version
+        archiveClassifier = "sources"
+        from(sourceSets.main.get().allSource)
+    }
+    tasks.register("assemble${variant.ufc()}Metadata") {
+        val target = buildDir().dir("yml").file("metadata.yml")
+        doLast {
+            val file = gh.assemble(version = version, target = target)
+            println("Metadata: ${file.absolutePath}")
+        }
+    }
+}
+
+"unstable".also { variant ->
+    val maven = maven
+    val gh = gh
+    val version = "${version}u-SNAPSHOT"
+    tasks(variant = variant, version = version, maven = maven, gh = gh)
+    tasks.register("assemble${variant.ufc()}Pom") {
+        val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
+        doLast {
+            val text = maven.pom(version = version, packaging = "jar")
+            val file = target.assemble(text = text)
+            println("POM: ${file.absolutePath}")
+        }
+    }
+    tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
+        doLast {
+            val expected = setOf(
+                Markdown.link(text = "GitHub", uri = gh.release(version = version)),
+                Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
+                "maven(\"${Maven.Snapshot.Host}\")",
+                "implementation(\"${maven.moduleName(version = version)}\")",
+                "gradle lib:assemble${variant.ufc()}Jar",
+            )
+            file.check(
+                expected = expected,
+                report = report,
+            )
+        }
+    }
+}
