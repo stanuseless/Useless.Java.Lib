@@ -13,7 +13,7 @@ import java.net.URI
 version = "0.0.2"
 
 val maven = Maven.Artifact(
-    group = "com.github.kepocnhh",
+    group = "io.github.stanuseless",
     id = rootProject.name,
 )
 
