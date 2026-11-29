@@ -14,6 +14,8 @@ jobs:
     env:
       GH_WORKER_PAT: '${{secrets.GH_WORKER_PAT}}'
       GPG_PASSWORD: '${{secrets.GPG_PASSWORD}}'
+      MVN_SNAPSHOT_PASSWORD: '${{secrets.MVN_SNAPSHOT_PASSWORD}}'
+      MVN_SNAPSHOT_USER: '${{secrets.MVN_SNAPSHOT_USER}}'
       VCS_DST_BRANCH: '${{github.event.pull_request.base.ref}}'
       VCS_DST_COMMIT: '${{github.event.pull_request.base.sha}}'
       VCS_REP_NAME: '${{github.event.repository.name}}'
