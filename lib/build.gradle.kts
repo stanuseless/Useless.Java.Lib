@@ -10,10 +10,10 @@ import sp.kx.gradlex.check
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.0.1"
+version = "0.0.2"
 
 val maven = Maven.Artifact(
-    group = "com.github.kepocnhh",
+    group = "io.github.stanuseless",
     id = rootProject.name,
 )
 
