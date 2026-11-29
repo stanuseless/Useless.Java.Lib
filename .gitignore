@@ -1,4 +1,5 @@
 /*
+!/buildSrc/
 !/lib/
 !/sample/
 !/.gitignore
