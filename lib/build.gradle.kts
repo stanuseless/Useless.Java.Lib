@@ -84,6 +84,10 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
         }
     }
     tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
         doLast {
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
@@ -92,11 +96,9 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",
             )
-            rootDir.resolve("README.md").check(
+            file.check(
                 expected = expected,
-                report = buildDir()
-                    .dir("reports/analysis/readme")
-                    .asFile("index.html"),
+                report = report,
             )
         }
     }
