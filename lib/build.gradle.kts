@@ -112,6 +112,7 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
+                Markdown.link(text = "Key", uri = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")),
                 "maven(\"${Maven.Snapshot.Host}\")",
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",

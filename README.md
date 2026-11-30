@@ -8,7 +8,7 @@ A few useless Kotlin extensions.
 `0.1.0u-SNAPSHOT`
 | [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.1.0u-SNAPSHOT)
 | [Maven](https://central.sonatype.com/repository/maven-snapshots/io/github/stanuseless/Useless.Java.Lib/maven-metadata.xml)
-
+| [Key](https://stanuseless.github.io/src/main/res/stanuseless_debug.pub)
 
 ### Build
 
