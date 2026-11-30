@@ -5,8 +5,8 @@ A few useless Kotlin extensions.
 
 ## Unstable
 
-`0.0.3u-SNAPSHOT`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.0.3u-SNAPSHOT)
+`0.1.0u-SNAPSHOT`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.1.0u-SNAPSHOT)
 | [Maven](https://central.sonatype.com/repository/maven-snapshots/io/github/stanuseless/Useless.Java.Lib/maven-metadata.xml)
 
 
@@ -24,7 +24,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.0.3u-SNAPSHOT")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.1.0u-SNAPSHOT")
 }
 ```
 
