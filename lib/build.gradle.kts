@@ -10,7 +10,7 @@ import sp.kx.gradlex.check
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.0.3"
+version = "0.1.0"
 
 val maven = Maven.Artifact(
     group = "io.github.stanuseless",
