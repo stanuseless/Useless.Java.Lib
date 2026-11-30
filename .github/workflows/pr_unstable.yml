@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container:
-      image: docker.io/kepocnhh/cix-java-amd64@sha256:736a1050226b6cf5584e5782bb11505e8cc661062ab46a73b0e1e6f68f82e90b
+      image: docker.io/kepocnhh/cix-java-amd64@sha256:526cac2935d000a915dd5e32baea40cefd85042cfbfebee23b5735eb2f8efc78
     defaults:
       run:
         working-directory: /home/worker/.local/src/cix
@@ -16,6 +16,7 @@ jobs:
       GPG_PASSWORD: '${{secrets.GPG_PASSWORD}}'
       MVN_SNAPSHOT_PASSWORD: '${{secrets.MVN_SNAPSHOT_PASSWORD}}'
       MVN_SNAPSHOT_USER: '${{secrets.MVN_SNAPSHOT_USER}}'
+      SIGNING_PASSWORD: '${{secrets.SIGNING_PASSWORD_DEBUG}}'
       VCS_DST_BRANCH: '${{github.event.pull_request.base.ref}}'
       VCS_DST_COMMIT: '${{github.event.pull_request.base.sha}}'
       VCS_REP_NAME: '${{github.event.repository.name}}'
@@ -27,6 +28,8 @@ jobs:
     steps:
       - env:
           GPG_WORKER_KEY: '${{secrets.GPG_WORKER_KEY}}'
+          SIGNING_KEYS: '${{secrets.SIGNING_KEYS_DEBUG}}'
         run: |
+          printf '%s' "${SIGNING_KEYS}" | base64 -d > "${CIX_SHARED}/debug.pkcs12"
           printf '%s' "${GPG_WORKER_KEY}" > ${CIX_SHARED}/key.gpg
       - run: $cix/java/lib/pr_unstable.sh

@@ -10,7 +10,7 @@ import sp.kx.gradlex.check
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.0.3"
+version = "0.1.0"
 
 val maven = Maven.Artifact(
     group = "io.github.stanuseless",
@@ -27,6 +27,11 @@ val developer = Maven.Developer(
     url = URI("https://github.com/kepocnhh"),
 )
 
+data class Signing(
+    val group: String,
+    val alias: String,
+)
+
 repositories.mavenCentral()
 
 plugins {
@@ -41,7 +46,7 @@ val compileKotlinTask = tasks.getByName<KotlinCompile>("compileKotlin") {
     compilerOptions.jvmTarget = JvmTarget.fromTarget("17")
 }
 
-fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Repository) {
+fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Repository, signing: Signing) {
     tasks.register("assemble${variant.ufc()}MavenMetadata") {
         val target = buildDir().dir("yml").file("maven_metadata.yml")
         doLast {
@@ -64,7 +69,18 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
     tasks.register("assemble${variant.ufc()}Metadata") {
         val target = buildDir().dir("yml").file("metadata.yml")
         doLast {
-            val file = gh.assemble(version = version, target = target)
+            val text = """
+                repository:
+                 owner: '${gh.owner}'
+                 name: '${gh.name}'
+                build:
+                 variant: '$variant'
+                 version: '$version'
+                signing:
+                 group: '${signing.group}'
+                 alias: '${signing.alias}'
+            """.trimIndent()
+            val file = target.assemble(text)
             println("Metadata: ${file.absolutePath}")
         }
     }
@@ -74,7 +90,11 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
     val maven = maven
     val gh = gh
     val version = "${version}u-SNAPSHOT"
-    tasks(variant = variant, version = version, maven = maven, gh = gh)
+    val signing = Signing(
+        group = "stanuseless",
+        alias = "debug",
+    )
+    tasks(variant = variant, version = version, maven = maven, gh = gh, signing = signing)
     tasks.register("assemble${variant.ufc()}Pom") {
         val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
         doLast {
@@ -92,6 +112,7 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
+                Markdown.link(text = "Key", uri = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")),
                 "maven(\"${Maven.Snapshot.Host}\")",
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",
