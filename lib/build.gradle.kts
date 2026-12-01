@@ -1,3 +1,4 @@
+import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import sp.kx.gradlex.GitHub
@@ -6,7 +7,9 @@ import sp.kx.gradlex.Maven
 import sp.kx.gradlex.asFile
 import sp.kx.gradlex.assemble
 import sp.kx.gradlex.buildDir
+import sp.kx.gradlex.buildSrc
 import sp.kx.gradlex.check
+import sp.kx.gradlex.dir
 import sp.kx.gradlex.eff
 import sp.kx.gradlex.ufc
 import java.net.URI
@@ -36,6 +39,7 @@ data class Signing(
 repositories.mavenCentral()
 
 plugins {
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
     id("org.gradle.jacoco")
     id("org.jetbrains.kotlin.jvm")
 }
@@ -230,5 +234,33 @@ fun taskCheckCoverage(variant: String, minimum: BigDecimal) {
         }
         classDirectories.setFrom(taskCoverageReport.classDirectories)
         executionData(taskCoverageReport.executionData)
+    }
+}
+
+tasks.register<Detekt>("checkCodeQuality") {
+    buildUponDefaultConfig = true
+    allRules = true
+    jvmTarget = "17"
+    val sourceSet = sourceSets.getByName("main")
+    source = sourceSet.allSource
+    val configs = setOf(buildSrc.dir("src/main/resources").eff("detekt_config.yml"))
+    config.setFrom(configs)
+    val report = buildDir()
+        .dir("reports/analysis/code/quality/${sourceSet.name}/html")
+        .asFile("index.html")
+    reports {
+        html {
+            required = true
+            outputLocation = report
+        }
+        md.required = false
+        sarif.required = false
+        txt.required = false
+        xml.required = false
+    }
+    val detektTask = tasks.getByName<Detekt>("detekt${sourceSet.name.ufc()}")
+    classpath.setFrom(detektTask.classpath)
+    doFirst {
+        println("Analysis report: ${report.absolutePath}")
     }
 }
