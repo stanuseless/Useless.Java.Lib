@@ -36,6 +36,7 @@ data class Signing(
 repositories.mavenCentral()
 
 plugins {
+    id("org.gradle.jacoco")
     id("org.jetbrains.kotlin.jvm")
 }
 
@@ -193,6 +194,38 @@ val taskUnitTest: Test = tasks.register<Test>("checkUnitTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     val file = getExecutionData()
     doLast {
-//        file.eff()
+        file.eff()
     }
 }.get()
+
+jacoco.toolVersion = "0.8.16"
+
+val taskCoverageReport: JacocoReport = tasks.register<JacocoReport>("assembleCoverageReport") {
+    dependsOn(taskUnitTest)
+    reports {
+        csv.required = false
+        html.required = true
+        xml.required = false
+    }
+    sourceDirectories.setFrom(file("src/main/kotlin"))
+    classDirectories.setFrom(sourceSets.main.get().output.classesDirs)
+    executionData(taskUnitTest.getExecutionData())
+    val dir = buildDir().dir("reports/jacoco/$name/html")
+    doLast {
+        val report = dir.eff("index.html")
+        println("Coverage report: ${report.absolutePath}")
+    }
+}.get()
+
+tasks.register<JacocoCoverageVerification>("checkCoverage") {
+    dependsOn(taskCoverageReport)
+    violationRules {
+        rule {
+            limit {
+                minimum = BigDecimal(0.96)
+            }
+        }
+    }
+    classDirectories.setFrom(taskCoverageReport.classDirectories)
+    executionData(taskCoverageReport.executionData)
+}
