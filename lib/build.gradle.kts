@@ -178,6 +178,7 @@ tasks.getByName<KotlinCompile>("compileTestKotlin") {
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 fun Test.getExecutionData(): File {
@@ -190,7 +191,8 @@ val taskUnitTest: Test = tasks.register<Test>("checkUnitTest") {
     useJUnitPlatform()
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
+    val file = getExecutionData()
     doLast {
-        getExecutionData().eff()
+//        file.eff()
     }
 }.get()
