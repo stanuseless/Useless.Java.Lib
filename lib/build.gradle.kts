@@ -109,7 +109,47 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             .dir("reports/analysis/readme")
             .asFile("index.html")
         doLast {
-            val key = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
+            val expected = setOf(
+                Markdown.link(text = "GitHub", uri = gh.release(version = version)),
+                Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
+                Markdown.link(text = "Key", uri = key),
+                "maven(\"${Maven.Snapshot.Host}\")",
+                "implementation(\"${maven.moduleName(version = version)}\")",
+                "gradle lib:assemble${variant.ufc()}Jar",
+            )
+            file.check(
+                expected = expected,
+                report = report,
+            )
+        }
+    }
+}
+
+"snapshot".also { variant ->
+    val maven = maven
+    val gh = gh
+    val version = "$version-SNAPSHOT"
+    val signing = Signing(
+        group = "stanuseless",
+        alias = "debug",
+    )
+    tasks(variant = variant, version = version, maven = maven, gh = gh, signing = signing)
+    tasks.register("assemble${variant.ufc()}Pom") {
+        val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
+        doLast {
+            val text = maven.pom(version = version, packaging = "jar")
+            val file = target.assemble(text = text)
+            println("POM: ${file.absolutePath}")
+        }
+    }
+    tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
+        doLast {
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
