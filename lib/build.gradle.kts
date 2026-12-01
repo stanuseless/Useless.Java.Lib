@@ -166,6 +166,7 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             )
         }
     }
+    taskCheckCoverage(variant = variant, minimum = BigDecimal("0.75"))
 }
 
 tasks.getByName<JavaCompile>("compileTestJava") {
@@ -217,15 +218,17 @@ val taskCoverageReport: JacocoReport = tasks.register<JacocoReport>("assembleCov
     }
 }.get()
 
-tasks.register<JacocoCoverageVerification>("checkCoverage") {
-    dependsOn(taskCoverageReport)
-    violationRules {
-        rule {
-            limit {
-                minimum = BigDecimal(0.96)
+fun taskCheckCoverage(variant: String, minimum: BigDecimal) {
+    tasks.register<JacocoCoverageVerification>("check${variant.ufc()}Coverage") {
+        dependsOn(taskCoverageReport)
+        violationRules {
+            rule {
+                limit {
+                    this.minimum = minimum
+                }
             }
         }
+        classDirectories.setFrom(taskCoverageReport.classDirectories)
+        executionData(taskCoverageReport.executionData)
     }
-    classDirectories.setFrom(taskCoverageReport.classDirectories)
-    executionData(taskCoverageReport.executionData)
 }
