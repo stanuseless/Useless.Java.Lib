@@ -7,6 +7,7 @@ import sp.kx.gradlex.asFile
 import sp.kx.gradlex.assemble
 import sp.kx.gradlex.buildDir
 import sp.kx.gradlex.check
+import sp.kx.gradlex.eff
 import sp.kx.gradlex.ufc
 import java.net.URI
 
@@ -165,3 +166,31 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
         }
     }
 }
+
+tasks.getByName<JavaCompile>("compileTestJava") {
+    targetCompatibility = "17"
+}
+
+tasks.getByName<KotlinCompile>("compileTestKotlin") {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget("17")
+}
+
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
+}
+
+fun Test.getExecutionData(): File {
+    return buildDir()
+        .dir("jacoco")
+        .asFile("$name.exec")
+}
+
+val taskUnitTest: Test = tasks.register<Test>("checkUnitTest") {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    doLast {
+        getExecutionData().eff()
+    }
+}.get()
