@@ -10,7 +10,7 @@ import sp.kx.gradlex.check
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.1.0"
+version = "0.1.1"
 
 val maven = Maven.Artifact(
     group = "io.github.stanuseless",
@@ -109,10 +109,11 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             .dir("reports/analysis/readme")
             .asFile("index.html")
         doLast {
+            val key = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
-                Markdown.link(text = "Key", uri = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")),
+                Markdown.link(text = "Key", uri = key),
                 "maven(\"${Maven.Snapshot.Host}\")",
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",
