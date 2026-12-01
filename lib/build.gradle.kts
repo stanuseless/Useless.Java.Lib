@@ -193,7 +193,7 @@ fun Test.getExecutionData(): File {
         .asFile("$name.exec")
 }
 
-val taskUnitTest: Test = tasks.register<Test>("checkUnitTest") {
+val taskUnitTest = tasks.register<Test>("checkUnitTest") {
     useJUnitPlatform()
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
@@ -201,11 +201,11 @@ val taskUnitTest: Test = tasks.register<Test>("checkUnitTest") {
     doLast {
         file.eff()
     }
-}.get()
+}
 
 jacoco.toolVersion = "0.8.16"
 
-val taskCoverageReport: JacocoReport = tasks.register<JacocoReport>("assembleCoverageReport") {
+val taskCoverageReport = tasks.register<JacocoReport>("assembleCoverageReport") {
     dependsOn(taskUnitTest)
     reports {
         csv.required = false
@@ -214,13 +214,13 @@ val taskCoverageReport: JacocoReport = tasks.register<JacocoReport>("assembleCov
     }
     sourceDirectories.setFrom(file("src/main/kotlin"))
     classDirectories.setFrom(sourceSets.main.get().output.classesDirs)
-    executionData(taskUnitTest.getExecutionData())
+    executionData(taskUnitTest.get().getExecutionData())
     val dir = buildDir().dir("reports/jacoco/$name/html")
     doLast {
         val report = dir.eff("index.html")
         println("Coverage report: ${report.absolutePath}")
     }
-}.get()
+}
 
 fun taskCheckCoverage(variant: String, minimum: BigDecimal) {
     tasks.register<JacocoCoverageVerification>("check${variant.ufc()}Coverage") {
@@ -232,8 +232,8 @@ fun taskCheckCoverage(variant: String, minimum: BigDecimal) {
                 }
             }
         }
-        classDirectories.setFrom(taskCoverageReport.classDirectories)
-        executionData(taskCoverageReport.executionData)
+        classDirectories.setFrom(taskCoverageReport.get().classDirectories)
+        executionData(taskCoverageReport.get().executionData)
     }
 }
 
