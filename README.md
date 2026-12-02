@@ -3,6 +3,31 @@ A few useless Kotlin extensions.
 
 ---
 
+## Release
+
+`0.2.1`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.1)
+| [Maven](https://central.sonatype.com/artifact/io.github.stanuseless/Useless.Java.Lib/0.2.1)
+| [Key](https://stanuseless.github.io/src/main/res/stanuseless_release.pub)
+
+### Build
+
+```
+gradle lib:assembleReleaseJar
+```
+
+### Import
+
+```kotlin
+repositories.mavenCentral()
+
+dependencies {
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.1")
+}
+```
+
+---
+
 ## Snapshot
 
 `0.2.0-SNAPSHOT`

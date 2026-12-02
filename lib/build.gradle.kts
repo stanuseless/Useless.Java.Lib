@@ -293,6 +293,10 @@ tasks.register<Detekt>("checkCodeQuality") {
         }
     }
     tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
         doLast {
             val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
             val expected = setOf(
@@ -303,11 +307,9 @@ tasks.register<Detekt>("checkCodeQuality") {
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",
             )
-            rootDir.resolve("README.md").check(
+            file.check(
                 expected = expected,
-                report = buildDir()
-                    .dir("reports/analysis/readme")
-                    .asFile("index.html"),
+                report = report
             )
         }
     }
