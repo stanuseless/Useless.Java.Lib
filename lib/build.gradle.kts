@@ -302,7 +302,7 @@ tasks.register<Detekt>("checkCodeQuality") {
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = maven.uri(version = version)),
-//                Markdown.link(text = "Docs", uri = gh.pages("docs/$version")), // todo
+                Markdown.link(text = "Docs", uri = gh.pages("docs/$version")),
                 Markdown.link(text = "Key", uri = key),
                 "implementation(\"${maven.moduleName(version = version)}\")",
                 "gradle lib:assemble${variant.ufc()}Jar",
