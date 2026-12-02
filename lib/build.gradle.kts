@@ -1,3 +1,4 @@
+import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import sp.kx.gradlex.GitHub
@@ -6,11 +7,14 @@ import sp.kx.gradlex.Maven
 import sp.kx.gradlex.asFile
 import sp.kx.gradlex.assemble
 import sp.kx.gradlex.buildDir
+import sp.kx.gradlex.buildSrc
 import sp.kx.gradlex.check
+import sp.kx.gradlex.dir
+import sp.kx.gradlex.eff
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.1.1"
+version = "0.2.0"
 
 val maven = Maven.Artifact(
     group = "io.github.stanuseless",
@@ -35,6 +39,8 @@ data class Signing(
 repositories.mavenCentral()
 
 plugins {
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
+    id("org.gradle.jacoco")
     id("org.jetbrains.kotlin.jvm")
 }
 
@@ -109,7 +115,7 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
             .dir("reports/analysis/readme")
             .asFile("index.html")
         doLast {
-            val key = URI("https://${signing.group}.github.io/src/main/res/${signing.group}_${signing.alias}.pub")
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
             val expected = setOf(
                 Markdown.link(text = "GitHub", uri = gh.release(version = version)),
                 Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
@@ -123,5 +129,138 @@ fun tasks(variant: String, version: String, maven: Maven.Artifact, gh: GitHub.Re
                 report = report,
             )
         }
+    }
+}
+
+"snapshot".also { variant ->
+    val maven = maven
+    val gh = gh
+    val version = "$version-SNAPSHOT"
+    val signing = Signing(
+        group = "stanuseless",
+        alias = "debug",
+    )
+    tasks(variant = variant, version = version, maven = maven, gh = gh, signing = signing)
+    tasks.register("assemble${variant.ufc()}Pom") {
+        val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
+        doLast {
+            val text = maven.pom(version = version, packaging = "jar")
+            val file = target.assemble(text = text)
+            println("POM: ${file.absolutePath}")
+        }
+    }
+    tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
+        doLast {
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
+            val expected = setOf(
+                Markdown.link(text = "GitHub", uri = gh.release(version = version)),
+                Markdown.link(text = "Maven", uri = Maven.Snapshot.metadata(artifact = maven)),
+                Markdown.link(text = "Key", uri = key),
+                "maven(\"${Maven.Snapshot.Host}\")",
+                "implementation(\"${maven.moduleName(version = version)}\")",
+                "gradle lib:assemble${variant.ufc()}Jar",
+            )
+            file.check(
+                expected = expected,
+                report = report,
+            )
+        }
+    }
+    taskCheckCoverage(variant = variant, minimum = BigDecimal("0.75"))
+}
+
+tasks.getByName<JavaCompile>("compileTestJava") {
+    targetCompatibility = "17"
+}
+
+tasks.getByName<KotlinCompile>("compileTestKotlin") {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget("17")
+}
+
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
+}
+
+fun Test.getExecutionData(): File {
+    return buildDir()
+        .dir("jacoco")
+        .asFile("$name.exec")
+}
+
+val taskUnitTest = tasks.register<Test>("checkUnitTest") {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    val file = getExecutionData()
+    doLast {
+        file.eff()
+    }
+}
+
+jacoco.toolVersion = "0.8.16"
+
+val taskCoverageReport = tasks.register<JacocoReport>("assembleCoverageReport") {
+    dependsOn(taskUnitTest)
+    reports {
+        csv.required = false
+        html.required = true
+        xml.required = false
+    }
+    sourceDirectories.setFrom(file("src/main/kotlin"))
+    classDirectories.setFrom(sourceSets.main.get().output.classesDirs)
+    executionData(taskUnitTest.get().getExecutionData())
+    val dir = buildDir().dir("reports/jacoco/$name/html")
+    doLast {
+        val report = dir.eff("index.html")
+        println("Coverage report: ${report.absolutePath}")
+    }
+}
+
+fun taskCheckCoverage(variant: String, minimum: BigDecimal) {
+    tasks.register<JacocoCoverageVerification>("check${variant.ufc()}Coverage") {
+        dependsOn(taskCoverageReport)
+        violationRules {
+            rule {
+                limit {
+                    this.minimum = minimum
+                }
+            }
+        }
+        classDirectories.setFrom(taskCoverageReport.get().classDirectories)
+        executionData(taskCoverageReport.get().executionData)
+    }
+}
+
+tasks.register<Detekt>("checkCodeQuality") {
+    buildUponDefaultConfig = true
+    allRules = true
+    jvmTarget = "17"
+    val sourceSet = sourceSets.getByName("main")
+    source = sourceSet.allSource
+    val configs = setOf(buildSrc.dir("src/main/resources").eff("detekt_config.yml"))
+    config.setFrom(configs)
+    val report = buildDir()
+        .dir("reports/analysis/code/quality/${sourceSet.name}/html")
+        .asFile("index.html")
+    reports {
+        html {
+            required = true
+            outputLocation = report
+        }
+        md.required = false
+        sarif.required = false
+        txt.required = false
+        xml.required = false
+    }
+    val detektTask = tasks.getByName<Detekt>("detekt${sourceSet.name.ufc()}")
+    classpath.setFrom(detektTask.classpath)
+    doFirst {
+        println("Analysis report: ${report.absolutePath}")
     }
 }
