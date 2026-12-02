@@ -264,3 +264,77 @@ tasks.register<Detekt>("checkCodeQuality") {
         println("Analysis report: ${report.absolutePath}")
     }
 }
+
+"release".also { variant ->
+    val maven = maven
+    val gh = gh
+    val version = version.toString()
+    val signing = Signing(
+        group = "stanuseless",
+        alias = "release",
+    )
+    val developers = setOf(developer)
+    tasks(variant = variant, version = version, maven = maven, gh = gh, signing = signing)
+    tasks.register("assemble${variant.ufc()}Pom") {
+        val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
+        doLast {
+            val license = gh.uri("blob/$version/LICENSE")
+            val text = maven.pom(
+                version = version,
+                packaging = "jar",
+                uri = gh.uri(),
+                licenses = setOf(license),
+                scm = gh.uri(),
+                tag = version,
+                developers = developers,
+            )
+            val file = target.assemble(text = text)
+            println("POM: ${file.absolutePath}")
+        }
+    }
+    tasks.register("check${variant.ufc()}Readme") {
+        doLast {
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
+            val expected = setOf(
+                Markdown.link(text = "GitHub", uri = gh.release(version = version)),
+                Markdown.link(text = "Maven", uri = maven.uri(version = version)),
+//                Markdown.link(text = "Docs", uri = gh.pages("docs/$version")), // todo
+                Markdown.link(text = "Key", uri = key),
+                "implementation(\"${maven.moduleName(version = version)}\")",
+                "gradle lib:assemble${variant.ufc()}Jar",
+            )
+            rootDir.resolve("README.md").check(
+                expected = expected,
+                report = buildDir()
+                    .dir("reports/analysis/readme")
+                    .asFile("index.html"),
+            )
+        }
+    }
+    taskCheckCoverage(variant = variant, minimum = BigDecimal("0.96"))
+//    val docsTask = tasks.register<DokkaTask>("assemble${variant.ufc()}Docs") {
+//        outputDirectory = buildDir().dir("docs/$variant")
+//        moduleName = gh.name
+//        moduleVersion = version
+//        dokkaSourceSets.getByName("main") {
+//            val path = "src/$name/kotlin"
+//            reportUndocumented = false
+//            sourceLink {
+//                localDirectory = file(path)
+//                remoteUrl = gh.uri("tree/${moduleVersion.get()}/lib/$path").toURL()
+//            }
+//            jdkVersion = Version.jvmTarget.toInt()
+//        }
+//        doLast {
+//            val index = outputDirectory.get().eff("index.html")
+//            println("Docs: ${index.absolutePath}")
+//        }
+//    }.get()
+//    tasks.register<Jar>("assemble${variant.ufc()}Javadoc") {
+//        dependsOn(docsTask)
+//        archiveBaseName = maven.id
+//        archiveVersion = version
+//        archiveClassifier = "javadoc"
+//        from(docsTask.outputDirectory)
+//    }
+}
