@@ -1,5 +1,6 @@
 import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
+import org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import sp.kx.gradlex.GitHub
@@ -349,18 +350,18 @@ tasks.register<Detekt>("checkCodeQuality") {
             }
         }
     }
-    tasks.getByName("dokkaGeneratePublicationHtml") {
+    val docsTask = tasks.getByName<DokkaGenerateTask>("dokkaGeneratePublicationHtml") {
         val dir = dokka.dokkaPublications.html.get().outputDirectory.get()
         doLast {
             val file = dir.eff("index.html")
             println("Docs: ${file.absolutePath}")
         }
     }
-//    tasks.register<Jar>("assemble${variant.ufc()}Javadoc") {
-//        dependsOn(docsTask)
-//        archiveBaseName = maven.id
-//        archiveVersion = version
-//        archiveClassifier = "javadoc"
-//        from(docsTask.outputDirectory)
-//    }
+    tasks.register<Jar>("assemble${variant.ufc()}Javadoc") {
+        dependsOn(docsTask)
+        archiveBaseName = maven.id
+        archiveVersion = version
+        archiveClassifier = "javadoc"
+        from(docsTask.outputDirectory)
+    }
 }
