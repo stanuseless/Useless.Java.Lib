@@ -341,7 +341,7 @@ tasks.register<Detekt>("checkDocs") {
             )
             file.check(
                 expected = expected,
-                report = report
+                report = report,
             )
         }
     }
