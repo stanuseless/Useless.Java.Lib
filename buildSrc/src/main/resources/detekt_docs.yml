@@ -27,7 +27,7 @@ comments:
     searchInProtectedClass: false
   UndocumentedPublicFunction:
     active: true
-    searchProtectedFunction: true
+    searchProtectedFunction: false
   UndocumentedPublicProperty:
     active: true
-    searchProtectedProperty: true
+    searchProtectedProperty: false
