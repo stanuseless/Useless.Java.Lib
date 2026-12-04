@@ -24,7 +24,7 @@ comments:
     searchInInnerClass: true
     searchInInnerObject: true
     searchInInnerInterface: true
-    searchInProtectedClass: true
+    searchInProtectedClass: false
   UndocumentedPublicFunction:
     active: true
     searchProtectedFunction: true
