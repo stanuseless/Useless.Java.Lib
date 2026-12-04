@@ -268,6 +268,35 @@ tasks.register<Detekt>("checkCodeQuality") {
     }
 }
 
+tasks.register<Detekt>("checkDocs") {
+    buildUponDefaultConfig = false
+    allRules = false
+    jvmTarget = "17"
+    val sourceSet = sourceSets.getByName("main")
+    source = sourceSet.allSource
+    val res = buildSrc.dir("src/main/resources")
+    val configs = setOf(res.eff("detekt_config.yml"), res.eff("detekt_docs.yml"))
+    config.setFrom(configs)
+    val report = buildDir()
+        .dir("reports/analysis/docs/html")
+        .asFile("index.html")
+    reports {
+        html {
+            required = true
+            outputLocation = report
+        }
+        md.required = false
+        sarif.required = false
+        txt.required = false
+        xml.required = false
+    }
+    val detektTask = tasks.getByName<Detekt>("detekt${sourceSet.name.ufc()}")
+    classpath.setFrom(detektTask.classpath)
+    doFirst {
+        println("Analysis report: ${report.absolutePath}")
+    }
+}
+
 "release".also { variant ->
     val maven = maven
     val gh = gh
