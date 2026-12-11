@@ -31,8 +31,8 @@ dependencies {
 
 ## Snapshot
 
-`0.2.2-SNAPSHOT`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.2-SNAPSHOT)
+`0.2.3-SNAPSHOT`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.3-SNAPSHOT)
 | [Maven](https://central.sonatype.com/repository/maven-snapshots/io/github/stanuseless/Useless.Java.Lib/maven-metadata.xml)
 | [Key](https://stanuseless.github.io/src/main/res/stanuseless_debug.pub)
 
@@ -50,7 +50,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.2-SNAPSHOT")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.3-SNAPSHOT")
 }
 ```
 
