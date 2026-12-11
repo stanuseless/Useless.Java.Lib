@@ -14,8 +14,8 @@ jobs:
     env:
       GH_WORKER_PAT: '${{secrets.GH_WORKER_PAT}}'
       GPG_PASSWORD: '${{secrets.GPG_PASSWORD}}'
-      MVN_SNAPSHOT_PASSWORD: '${{secrets.MVN_SNAPSHOT_PASSWORD}}'
-      MVN_SNAPSHOT_USER: '${{secrets.MVN_SNAPSHOT_USER}}'
+      MVN_SNAPSHOT_PASSWORD: '${{secrets.SONATYPE_PASSWORD}}'
+      MVN_SNAPSHOT_USER: '${{secrets.SONATYPE_USER}}'
       SIGNING_PASSWORD: '${{secrets.SIGNING_PASSWORD_DEBUG}}'
       VCS_DST_BRANCH: '${{github.event.pull_request.base.ref}}'
       VCS_DST_COMMIT: '${{github.event.pull_request.base.sha}}'
@@ -31,5 +31,5 @@ jobs:
           SIGNING_KEYS: '${{secrets.SIGNING_KEYS_DEBUG}}'
         run: |
           printf '%s' "${SIGNING_KEYS}" | base64 -d > "${CIX_SHARED}/debug.pkcs12"
-          printf '%s' "${GPG_WORKER_KEY}" > ${CIX_SHARED}/key.gpg
+          printf '%s' "${GPG_WORKER_KEY}" > "${CIX_SHARED}/key.gpg"
       - run: $cix/java/lib/pr_unstable.sh
