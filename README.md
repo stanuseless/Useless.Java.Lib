@@ -5,10 +5,10 @@ A few useless Kotlin extensions.
 
 ## Release
 
-`0.2.1`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.1)
-| [Maven](https://central.sonatype.com/artifact/io.github.stanuseless/Useless.Java.Lib/0.2.1)
-| [Docs](https://stanuseless.github.io/Useless.Java.Lib/docs/0.2.1)
+`0.2.2`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.2)
+| [Maven](https://central.sonatype.com/artifact/io.github.stanuseless/Useless.Java.Lib/0.2.2)
+| [Docs](https://stanuseless.github.io/Useless.Java.Lib/docs/0.2.2)
 | [Key](https://stanuseless.github.io/src/main/res/stanuseless_release.pub)
 
 ### Build
@@ -23,7 +23,7 @@ gradle lib:assembleReleaseJar
 repositories.mavenCentral()
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.1")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.2")
 }
 ```
 
