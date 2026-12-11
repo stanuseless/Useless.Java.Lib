@@ -1,6 +1,8 @@
 import sp.kx.gradlex.asFile
 import sp.kx.gradlex.buildDir
+import sp.kx.gradlex.buildSrc
 import sp.kx.gradlex.check
+import sp.kx.gradlex.dir
 
 buildscript {
     repositories.mavenCentral()
@@ -31,10 +33,10 @@ tasks.register("checkLicense") {
 
 repositories.mavenCentral()
 
-val ktlint by configurations.creating
+val ktlint = configurations.create("ktlint")
 
 dependencies {
-    ktlint("com.pinterest:ktlint:0.50.0") {
+    ktlint("com.pinterest.ktlint:ktlint-cli:1.8.0") {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
         }
@@ -48,6 +50,9 @@ tasks.register<JavaExec>("checkCodeStyle") {
     val output = buildDir()
         .dir("reports/analysis/code/style/html")
         .asFile("index.html")
+    val config = buildSrc
+        .dir("src/main/resources")
+        .asFile("ktlint.editorconfig")
     args(
         "build.gradle.kts",
         "settings.gradle.kts",
@@ -55,6 +60,7 @@ tasks.register<JavaExec>("checkCodeStyle") {
         "lib/src/main/kotlin/**/*.kt",
         "lib/src/test/kotlin/**/*.kt",
         "lib/build.gradle.kts",
+        "--editorconfig=${config.absolutePath}",
         "--reporter=$reporter,output=${output.absolutePath}",
     )
 }
