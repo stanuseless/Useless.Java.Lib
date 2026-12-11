@@ -1,4 +1,6 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
+import org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import sp.kx.gradlex.GitHub
@@ -14,7 +16,7 @@ import sp.kx.gradlex.eff
 import sp.kx.gradlex.ufc
 import java.net.URI
 
-version = "0.2.0"
+version = "0.2.2"
 
 val maven = Maven.Artifact(
     group = "io.github.stanuseless",
@@ -41,6 +43,7 @@ repositories.mavenCentral()
 plugins {
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
     id("org.gradle.jacoco")
+    id("org.jetbrains.dokka") version "2.3.0"
     id("org.jetbrains.kotlin.jvm")
 }
 
@@ -262,5 +265,132 @@ tasks.register<Detekt>("checkCodeQuality") {
     classpath.setFrom(detektTask.classpath)
     doFirst {
         println("Analysis report: ${report.absolutePath}")
+    }
+}
+
+tasks.register<Detekt>("checkDocs") {
+    buildUponDefaultConfig = false
+    allRules = false
+    jvmTarget = "17"
+    val sourceSet = sourceSets.getByName("main")
+    source = sourceSet.allSource
+    val res = buildSrc.dir("src/main/resources")
+    val configs = setOf(res.eff("detekt_config.yml"), res.eff("detekt_docs.yml"))
+    config.setFrom(configs)
+    val report = buildDir()
+        .dir("reports/analysis/docs/html")
+        .asFile("index.html")
+    reports {
+        html {
+            required = true
+            outputLocation = report
+        }
+        md.required = false
+        sarif.required = false
+        txt.required = false
+        xml.required = false
+    }
+    val detektTask = tasks.getByName<Detekt>("detekt${sourceSet.name.ufc()}")
+    classpath.setFrom(detektTask.classpath)
+    doFirst {
+        println("Analysis report: ${report.absolutePath}")
+    }
+}
+
+"release".also { variant ->
+    val maven = maven
+    val gh = gh
+    val version = version.toString()
+    val signing = Signing(
+        group = "stanuseless",
+        alias = "release",
+    )
+    val developers = setOf(developer)
+    tasks(variant = variant, version = version, maven = maven, gh = gh, signing = signing)
+    tasks.register("assemble${variant.ufc()}Pom") {
+        val target = buildDir().dir("libs").file("${maven.name(version = version)}.pom")
+        doLast {
+            val license = gh.uri("blob/$version/LICENSE")
+            val text = maven.pom(
+                version = version,
+                packaging = "jar",
+                uri = gh.uri(),
+                licenses = setOf(license),
+                scm = gh.uri(),
+                tag = version,
+                developers = developers,
+            )
+            val file = target.assemble(text = text)
+            println("POM: ${file.absolutePath}")
+        }
+    }
+    tasks.register("check${variant.ufc()}Readme") {
+        val file = rootDir.resolve("README.md")
+        val report = buildDir()
+            .dir("reports/analysis/readme")
+            .asFile("index.html")
+        doLast {
+            val key = GitHub.pages(signing.group, "src/main/res/${signing.group}_${signing.alias}.pub")
+            val expected = setOf(
+                Markdown.link(text = "GitHub", uri = gh.release(version = version)),
+                Markdown.link(text = "Maven", uri = maven.uri(version = version)),
+                Markdown.link(text = "Docs", uri = gh.pages("docs/$version")),
+                Markdown.link(text = "Key", uri = key),
+                "implementation(\"${maven.moduleName(version = version)}\")",
+                "gradle lib:assemble${variant.ufc()}Jar",
+            )
+            file.check(
+                expected = expected,
+                report = report,
+            )
+        }
+    }
+    taskCheckCoverage(variant = variant, minimum = BigDecimal("0.96"))
+    dokka {
+        dokkaPublications.html {
+            enabled.set(true)
+            failOnWarning.set(false)
+            moduleName.set(gh.name)
+            moduleVersion.set(version)
+            offlineMode.set(false)
+            outputDirectory.set(buildDir().dir("docs/$variant"))
+            suppressInheritedMembers.set(true)
+            suppressObviousFunctions.set(true)
+        }
+        dokkaSourceSets.main {
+            apiVersion.set("2.3")
+            displayName.set(name)
+            documentedVisibilities.set(setOf(VisibilityModifier.Public))
+            enableAndroidDocumentationLink.set(false)
+            enableJdkDocumentationLink.set(true)
+            enableKotlinStdLibDocumentationLink.set(true)
+            jdkVersion.set(17)
+            languageVersion.set("2.3")
+            reportUndocumented.set(false)
+            skipDeprecated.set(false)
+            skipEmptyPackages.set(true)
+            suppress.set(false)
+            suppressGeneratedFiles.set(true)
+            val path = "src/$name/kotlin"
+            sourceLink {
+                localDirectory.set(file(path))
+                remoteUrl.set(gh.uri("tree/${dokka.dokkaPublications.html.get().moduleVersion.get()}/lib/$path"))
+                remoteLineSuffix.set("#L")
+            }
+        }
+    }
+    val docsTask = tasks.getByName<DokkaGenerateTask>("dokkaGeneratePublicationHtml") {
+        val dir = dokka.dokkaPublications.html.get().outputDirectory.get()
+        doLast {
+            val file = dir.eff("index.html")
+            println("Docs: ${file.absolutePath}")
+        }
+    }
+    tasks.register<Jar>("assemble${variant.ufc()}Javadoc") {
+        dependsOn(docsTask)
+        archiveBaseName = maven.id
+        archiveVersion = version
+        archiveClassifier = "javadoc"
+        from(docsTask.outputDirectory)
     }
 }
