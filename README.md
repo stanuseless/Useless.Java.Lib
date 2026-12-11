@@ -5,10 +5,10 @@ A few useless Kotlin extensions.
 
 ## Release
 
-`0.2.2`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.2)
-| [Maven](https://central.sonatype.com/artifact/io.github.stanuseless/Useless.Java.Lib/0.2.2)
-| [Docs](https://stanuseless.github.io/Useless.Java.Lib/docs/0.2.2)
+`0.2.3`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.3)
+| [Maven](https://central.sonatype.com/artifact/io.github.stanuseless/Useless.Java.Lib/0.2.3)
+| [Docs](https://stanuseless.github.io/Useless.Java.Lib/docs/0.2.3)
 | [Key](https://stanuseless.github.io/src/main/res/stanuseless_release.pub)
 
 ### Build
@@ -23,7 +23,7 @@ gradle lib:assembleReleaseJar
 repositories.mavenCentral()
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.2")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.3")
 }
 ```
 
@@ -31,8 +31,8 @@ dependencies {
 
 ## Snapshot
 
-`0.2.2-SNAPSHOT`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.2-SNAPSHOT)
+`0.2.3-SNAPSHOT`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.3-SNAPSHOT)
 | [Maven](https://central.sonatype.com/repository/maven-snapshots/io/github/stanuseless/Useless.Java.Lib/maven-metadata.xml)
 | [Key](https://stanuseless.github.io/src/main/res/stanuseless_debug.pub)
 
@@ -50,7 +50,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.2-SNAPSHOT")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.3-SNAPSHOT")
 }
 ```
 
@@ -58,8 +58,8 @@ dependencies {
 
 ## Unstable
 
-`0.2.2u-SNAPSHOT`
-| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.2u-SNAPSHOT)
+`0.2.3u-SNAPSHOT`
+| [GitHub](https://github.com/stanuseless/Useless.Java.Lib/releases/tag/0.2.3u-SNAPSHOT)
 | [Maven](https://central.sonatype.com/repository/maven-snapshots/io/github/stanuseless/Useless.Java.Lib/maven-metadata.xml)
 | [Key](https://stanuseless.github.io/src/main/res/stanuseless_debug.pub)
 
@@ -77,7 +77,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.2u-SNAPSHOT")
+    implementation("io.github.stanuseless:Useless.Java.Lib:0.2.3u-SNAPSHOT")
 }
 ```
 
