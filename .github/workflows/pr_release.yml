@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container:
-      image: docker.io/kepocnhh/cix-java-amd64@sha256:9650bbed1730d26a3084f7d8dba363a177219b96f32e3ebc1d2242eb171486d4
+      image: docker.io/kepocnhh/cix-java-amd64@sha256:2c8208c0797ea0ca90f5268a88e03adf731df864f417ccb8b0e7829e1e6151a8
     defaults:
       run:
         working-directory: /home/worker/.local/src/cix
