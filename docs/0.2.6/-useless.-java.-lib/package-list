@@ -1,0 +1,6 @@
+$dokka.format:html-v1
+$dokka.linkExtension:html
+$dokka.location:org.stanuseless.useless.java.lib////PointingToDeclaration/-useless.-java.-lib/org.stanuseless.useless.java.lib/index.html
+$dokka.location:org.stanuseless.useless.java.lib/Useless///PointingToDeclaration/-useless.-java.-lib/org.stanuseless.useless.java.lib/-useless/index.html
+$dokka.location:org.stanuseless.useless.java.lib/Useless/getOne/#/PointingToDeclaration/-useless.-java.-lib/org.stanuseless.useless.java.lib/-useless/get-one.html
+org.stanuseless.useless.java.lib
